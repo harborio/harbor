@@ -1,0 +1,4 @@
+interface:
+  display_name: "hbr"
+  short_description: "Use hbr for agent-native source control"
+  default_prompt: "Use $hbr to set up and work with an hbr repository."
