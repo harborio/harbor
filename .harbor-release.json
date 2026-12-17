@@ -1,7 +1,7 @@
 {
-  "commit": "575c62fea6365216a33fd2cf89e07859920656ca",
+  "commit": "8038091210afeecda931797352fe4a1389b69553",
   "files": {
-    "README.md": "ffaa8b2f42bf8789ddcd7512f9d3d95273bc15268af286ad85ebb0032f6ae67b",
+    "README.md": "5b6173729c390a173e74bb0e12d2b20e8ceb9a0815fed091f71c71121c784998",
     "install.sh": "158ea1d5e86f22b949f95bee5d84ab6e64222cf376c136f2660dfc3590def3d7",
     "skills/hbr/SKILL.md": "437d0bcc9a7ed47aafb388ceb5e70585a94519ed51e2855bc37fe618e1fac864",
     "skills/hbr/agents/openai.yaml": "2e3b0dfc086414545ed693c14de06d90a7568a7486cf8d585d93788991f87bff",
@@ -63,6 +63,6 @@
     "skills/hbr/docs/secrets.md": "8537cd1cda3215bbe26dc7da1709c3599295c06f8a59fa58905823215fc0df26",
     "skills/hbr/docs/sync-and-mirror.md": "947bb8603f130fd38d1950333fbb0a5962a58aaaf23deba0cc9c8d9e8d88281d"
   },
-  "manifest": "670ffcf1dc86c86725a2a662d800fa95ceb1606843607f2c8acbc81d8d803d43",
-  "tag": "v0.0.4"
+  "manifest": "bcda982bc53d3477e09dee39008a5f4657cc144d8653dfcbcdc56c428aa72b8a",
+  "tag": "v0.0.5"
 }

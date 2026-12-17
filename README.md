@@ -64,7 +64,7 @@ mise reports.
 ### Download manually
 
 Download one file and `manifest.json` from
-[Harbor v0.0.4](https://github.com/harborio/harbor/releases/tag/v0.0.4).
+[Harbor v0.0.5](https://github.com/harborio/harbor/releases/tag/v0.0.5).
 If that release is still private, choose a published release instead.
 Use `amd64` for x86-64 and `arm64` for 64-bit ARM, including Apple silicon.
 
