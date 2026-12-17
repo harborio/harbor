@@ -35,23 +35,39 @@ grants no permission.
 | Recover an existing person | Unavailable through ordinary credentials | Required |
 | Groups list/create | Source-wide `groups.manage` | Allowed |
 | Groups show/update/remove | `groups.manage` on the owning source, optionally exact Group | Allowed |
-| Policies and Grants list/show | `grants.manage` on the source owner | Allowed |
-| Policy creation | Source-wide `grants.manage`; creates a definition, not access | Allowed |
+| List or inspect all Policies and Grants | `authority.read` on the source owner | Allowed |
+| Policy creation | Source-wide `policies.manage`; creates a definition, not access | Allowed |
 | Policy update/remove | Same permission, same issuing Actor, and no supplying root or other issuer's Grant | Required for other issuers and root Policies |
-| Grant issue/update/revoke/remove | Independent issuance and retirement bounds and credential limits | Root administration allowed |
-| Permission defaults show | Host-wide `grants.manage` | Allowed |
-| Permission defaults set | Host-wide `grants.manage` | Allowed |
+| Give access or approve a request | Hold every selected permission within your credential limits | Root administration allowed |
+| Update, revoke or remove your Grant | Hold the selected permissions and keep the same issuer and recipient | Allowed |
+| Revoke or remove another issuer’s CLI Grant | `grants.revoke` on its source | Root administration allowed |
+| Permission defaults show | `authority.defaults.manage` on the installation | Allowed |
+| Permission defaults set | `authority.defaults.manage` on the installation | Allowed |
 
-Policy editing cannot bypass Grant-management bounds. Changing definitions used
+Harbor checks dependent Grants when you edit a Policy. Changing definitions used
 by an Operator root or another issuer requires the private socket, except for
-starting Policies and the designated Repository grants. Host `grants.manage`
+starting Policies and the designated Repository grants. Installation permission `authority.defaults.manage`
 permits their administration through a signed-in session. A Repository cannot
 change its own Grant or its supplying Policy. Harbor revalidates an Actor's own
 dependent Grants when Policies change. Edit file-managed resources in their
 owning `.hbr` files even through the socket. Source trust replacement remains
-explicit offline maintenance. Register a new CLI source only for an explicitly
-selected owner with source-wide management permission; registration supplies no
-Grant or file-source permissions.
+explicit offline maintenance. The issuer and recipient can list and inspect their
+direct Grants without `authority.read`, including during suspension.
+The first successful `hbr grants add --repo service` can register the
+Repository’s CLI source. It gives the issuer no permission to manage
+shared Policies or replace a distrusted source.
+
+## Suspended Grants
+
+Run `hbr grants ls --state suspended` to find suspended Grants. Check
+the reason with `hbr grants show <grant-id>` or `hbr authority explain`.
+A suspended Grant provides no access, even if the issuer now holds
+the permissions through another Grant.
+
+The original issuer can reissue the Grant if they hold every selected
+permission. A different issuer must create a new Grant. For a Grant
+managed by Configuration, preview and apply the issuing Repository’s
+Configuration after checking that the Repository holds those permissions.
 
 ## Account and Group workflow
 
@@ -168,10 +184,10 @@ hbr grants defaults set --policy repository_default
 hbr grants defaults set --creator-policy repository_creator_default
 ```
 
-Listing received Grants requires management of the recipient Repository and,
+Listing all received Grants requires `authority.read` on the recipient Repository and,
 when supplied, the explicit source owner. It does not turn the recipient into
 the source. Repository-owned Repository grants invoked by Operator retain the
-source Repository's bounded management allowance, matching offline tooling.
+source Repository's permission limits, including in offline tooling.
 Standalone Policy and Grant `--config` accepts pinned references and inline
 Grant Policies. Candidate Agent and Automation bindings require Repository
 Configuration apply. The server validates inputs and stored references before

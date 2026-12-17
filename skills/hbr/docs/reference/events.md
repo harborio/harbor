@@ -236,6 +236,22 @@ Post Message Events record Message text in optional `payload.message.body`
 `post_metadata_updated` with optional `payload.snapshot` containing the
 appended snapshot; other metadata changes omit that field.
 
+## Repository Secret changes
+
+Harbor records one `secret_changed` Event per successful Repository Secret
+write. The subject is the Repository. Failed writes and host Secret changes
+produce no Repository Event.
+
+Match `operation` on `create`, `rotate` or `delete`. For example,
+`trigger on secret_changed { operation == "rotate" }` selects every replacement,
+even when the bytes are identical. The only other payload field is
+`automationId` when an Automation made the change. Automations skip their
+own changes by default.
+
+Conditions cannot select a Secret by name. Event inspection, Run inputs and
+webhooks omit the changed Secret's name, ID, kind, revision and value.
+Runs need separate [permission to use Secrets](../secrets.md#choose-an-owner-and-check-permissions).
+
 ## Grant changes
 
 `grant_added`, `grant_updated`, `grant_requested`, `grant_approved`,

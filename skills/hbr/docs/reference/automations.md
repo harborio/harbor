@@ -225,6 +225,7 @@ Event types:
 
 - [`scheduled`](#recurring-checks) records the UTC time due (`dueAt`), interval (`every`), `automationId` and definition `revision`.
 - [`external`](events.md#submit-an-external-event) records a report from an inbound source. Conditions can match `source`, `delivery` and sender-defined fields such as `data.incident.severity`.
+- [`secret_changed`](events.md#repository-secret-changes) records a Repository Secret write.
 - `repo_push`: Git push updated a ref that resolves to a commit.
 - `ref_created`: Git ref created, including branches and tags.
 - `ref_updated`: Existing Git ref points to a different object.
@@ -247,6 +248,11 @@ Event types:
 - `post_actor_mentioned`: Actor transitioned from absent to mentioned in a
   Message. Handles inside Markdown inline code or fenced code blocks are
   ignored.
+- [`run_result_set`](../events.md#start-work-when-a-run-saves-a-result): Harbor
+  saves a Run's first result or changes its summary, Artifact ID or encoded
+  metadata. An identical save produces no Event. Restoring an earlier result
+  counts as a change. Each webhook attempt saves its start and outcome
+  separately, including on retries.
 - `run_lifecycle`: Run queued, started, or reached a terminal status (current
   status in `run.status`).
 - `run_queued`: selects `run_lifecycle` Events with `run.status == "queued"`.

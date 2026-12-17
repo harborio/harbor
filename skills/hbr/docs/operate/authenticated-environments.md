@@ -123,7 +123,7 @@ read and entry permissions and supported Environment initialization.
 ## Resolve a refusal
 
 Check the selected server and credential with `hbr auth status`. Ask an Actor
-who holds Grant-management permission for the missing permission on the intended
+who holds the missing permission on the intended
 Repository or exact Environment. Keep read, management, entry, exposure and
 configuration Grants separate according to the work you approve. Use temporary
 Grants when access has an end date. Edit file-managed Grants in their owning

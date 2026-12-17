@@ -408,7 +408,7 @@ installation. Explicit `--repo-path` or `--db-path` selects offline
 maintenance, which needs server files and remains unavailable through Runtime.
 
 This permission can restore broad administrator access. Ordinary
-`groups.manage` and `grants.manage` do not include it. A Repository cannot
+`groups.manage` and `policies.manage` do not include it. A Repository cannot
 authorize these repairs through its own Configuration. `repository.*` excludes
 this installation permission. Account recovery and first-User setup keep their
 separate Operator paths.
@@ -451,9 +451,8 @@ committed. Permission validation and audit Events still apply.
 Reset preserves Groups, membership, Grants, recipients, revocations,
 Repository default enablement/suppression and the Policy selected by `hbr
 grants defaults set`. It never widens Grant `Narrowing`, dependent issuance
-proofs, management bounds or credential limits. An existing Grant can remain
-narrower than its reset Policy. An administrator's invitation-management
-bounds also remain unchanged.
+proofs or credential limits. An existing Grant can remain
+narrower than its reset Policy.
 
 An expansion exceeding a dependent Grant's original issuance evidence can fail
 validation rather than silently rewrite that evidence. Broader intended access

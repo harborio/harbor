@@ -340,6 +340,12 @@ blocks are ignored.
 - `references`: every resolved matching Actor-reference occurrence and its byte
   location. Code-quoted handles are omitted.
 
+For `run_result_set`, match `run.id`, `run.displayId`, `run.type`, `run.status`
+and `run.attempts`. Harbor includes `run.resultArtifactId` for a result with
+an Artifact. For Automation Runs, use `run.automationId` or `automation.id`.
+The Event includes `automation.name` and `automation.type` when available.
+It omits the result summary, metadata and Artifact contents.
+
 `run_lifecycle`:
 
 - `run`: the Run snapshot, including `run.id`, `run.displayId`, `run.type`,

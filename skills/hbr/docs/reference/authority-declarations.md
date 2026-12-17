@@ -40,7 +40,7 @@ string literals.
 | Type | Actions |
 | --- | --- |
 | installation | `repository.create`, `authority.defaults.manage`, `diagnostics.read`, `config.read`, `users.login.issue` (empty selection only; no predicates) |
-| repository | `repository.lifecycle.read`, `repository.remove`, `repository.restore`, `repository.purge`, `service.privileged`, `event.read`, `event.submit`, `automation.list`, `automation.read`, `run.list`, `run.read`, `run.logs`, `run.retry`, `run.cancel`, `environment.configure`, `git.read`, `post.create`, `grants.manage`, `authority.explain`, `config.authority.preview`, `agent.read`, `agent.control`, `image.read`, `image.control`, `sync.read`, `sync.control`, `sync.execute`, `thread.read`, `thread.control`, `automation.execute`, `retention.read`, `retention.execute` |
+| repository | `repository.lifecycle.read`, `repository.remove`, `repository.restore`, `repository.purge`, `service.privileged`, `event.read`, `event.submit`, `automation.list`, `automation.read`, `run.list`, `run.read`, `run.logs`, `run.retry`, `run.cancel`, `environment.configure`, `git.read`, `post.create`, `authority.read`, `policies.manage`, `grants.revoke`, `authority.explain`, `config.authority.preview`, `agent.read`, `agent.control`, `image.read`, `image.control`, `sync.read`, `sync.control`, `sync.execute`, `thread.read`, `thread.control`, `automation.execute`, `retention.read`, `retention.execute` |
 | branch | `git.branch.create`, `git.branch.update`, `git.branch.delete`, `git.branch.force` |
 | tag | `git.tag.create`, `git.tag.update`, `git.tag.delete` |
 | post | `post.read`, `post.comment`, `post.assign`, `post.lifecycle`, `post.metadata`, `post.message.edit`, `post.link`, `post.snapshot` |
@@ -167,13 +167,15 @@ from registered records.
 
 `narrowing` uses the same `actions` and typed `allow` form as a Policy. A
 Grant with `narrowing` receives the intersection with its shared Policy.
-Harbor resolves `self` at the original Grant recipient on each complete proof
-before computing that intersection. Delegation to another Repository and its
-Automation keeps the original binding; it never rebinds to the executing Actor
-or current source. Creator Group `self.id` requires an original Group
-recipient; creator Repository `self.id` requires a Repository; creator
-Identity `self.id` requires an Identity or Actor. An incompatible binding
-cannot match.
+Harbor resolves `self` before computing that intersection.
+
+When a Repository delegates permissions through Configuration, `self.id`
+keeps the original Grant recipient on each supporting path. Running an
+Automation in another Repository does not change that binding.
+
+Creator Group `self.id` requires an original Group recipient. Creator
+Repository `self.id` requires a Repository. Creator Identity `self.id`
+requires an Identity or Actor. An incompatible binding cannot match.
 
 Delegation requires a complete current supporting proof. Conditional parent
 selections require the child to retain their relationship guards; an exact
@@ -204,7 +206,10 @@ A new installation initializes seven shared Policies once:
   to other Repositories.
 - `repository_creator_default` selects `repository.*`. Each creator Grant
   restricts it to the newly created Repository.
-- `group_default` includes `resource_read` and `ordinary_write`.
+- `group_default` includes `resource_read` and `ordinary_write`. It adds
+  `repository.create` on the installation and
+  [Automation execution](../operate/default-user-groups.md#choose-who-can-start-automations)
+  (`automation.execute`) across current and future Repositories.
 - `admin_group_default` includes `group_default` and every Repository
   operation, plus account administration and bounded human invitation rules.
 
@@ -232,14 +237,14 @@ and restarting Harbor preserves that choice. The creator's separate Grant
 still applies. Starting Configuration cannot apply until the Repository holds
 the permissions it needs.
 
-Signed-in callers with host `grants.manage` can update or delete
+Signed-in callers with installation permission `authority.defaults.manage` can update or delete
 `repository_default`, and update or remove a Repository's default Grant with
 `hbr policies` and `hbr grants`. Inspect Repository recipients with
 `hbr grants ls --recipient-repo product`. A Repository cannot change its own
 Repository grant or supplying Policy. Inspect its designated contribution with
 `hbr grants defaults repository product`. Use `--enabled=false` to disable it
 or `--suppressed=true` to suppress it. These controls require host
-`grants.manage` and preserve the pinned Grant ID. They use `GET` or
+`authority.defaults.manage` and preserve the pinned Grant ID. They use `GET` or
 `PUT /api/v1/administration/repository-default?repository=product`; `PUT`
 accepts optional boolean fields `Enabled` and `Suppressed`, plus a `Grant` ID.
 `--grant <grant-id>` pins an existing root Grant when none is designated; an
@@ -255,7 +260,9 @@ rejects an incompatible creator selection before saving it. Host permission
 holders retain management of Policies supplying existing Repository grants
 after the future-creation setting changes.
 
-Startup preserves existing Policies, Grants, and credential limits.
+Startup preserves customized Policies, Grants and credential limits.
+When Harbor skips a customized `group_default`, the server log identifies the
+Policy for review. Check its rules and includes before adding execution access.
 
 Harbor separately protects the Repository's default branch (the bare
 Repository's symbolic `HEAD`), including defaults other than `main`. Select
@@ -288,15 +295,29 @@ that User. [Authentication](authentication.md) adds invitations, passkeys,
 sessions, and service tokens. Removed Group memberships stay removed across
 sign-in, restarts, and later creation.
 
-The admin Policy is available for explicit Operator Grants; Harbor does not
-enroll anyone as an administrator automatically. A `grants.manage` Grant
-permits administration at its selected Scope. Delegating permissions through
-it requires explicit management rule and recipient bounds. The `management`
-block uses `actions`, typed `allow`, and explicit `recipient` bounds. Only the
-`grants.manage` proof carries those issuance bounds; ordinary resource
-selections do not permit onward administration, and onward management is
-unsupported. User-kind bounds constrain issuance and do not grant access to
-all Users.
+## Giving access
+
+Any Actor can give another Actor permissions they hold. Harbor checks
+the full selection for a direct Grant, a Grant request decision and a
+change to a Grant in Configuration. A command uses the caller's current
+permissions within its credential and Run limits. Configuration uses
+the Repository's permissions.
+
+If you can comment only on Post A, you can share comment access to A.
+Harbor refuses a Grant for B or for A and B together. Revoking or
+expiring the Grant that gave you A ends the access it supplied. An
+independent Grant can still give the recipient access.
+
+Recipients can share the permissions they receive. Each further Grant
+still depends on the earlier Grants. Harbor refuses a Grant with more
+than 1,024 supporting chains. Remove redundant Grants before retrying.
+
+`authority.read` allows inspection, `policies.manage` controls shared
+Policies and `grants.revoke` allows revocation of other issuers’ Grants.
+See [server administration](../operate/server-administration.md) for
+defaults and how to reissue suspended Grants.
+See [Share access between Repositories](../cross-repository-access.md)
+for command and Configuration examples.
 
 Ordinary account, Group, Policy, and Grant administration uses the selected
 running server. API callers enforce live Grants and credential limits;
@@ -310,7 +331,7 @@ for permissions, Policy ownership restrictions, and the API contract.
 `users.manage` is server-wide account management permission; its target must
 be `@all-repositories`. It grants no Operator access, Group membership
 management, or permission delegation on its own. The shared administrator
-role separately receives `groups.manage` and bounded `grants.manage`
+role separately receives `groups.manage` and `policies.manage`
 permissions.
 
 ## Runs, prepared pushes and inspection
@@ -370,9 +391,14 @@ hbr grants request dependency-read --operation git.read --target-repo library \
   --recipient-repo product --reason 'Read the shared dependency'
 ```
 
-Use `--policy <policy-id>` for an existing Policy, `--object` for one
-resource, `--ref` for one Git ref, and `--expires-at <UTC-RFC3339>` for an
-expiry. Requests have no default expiry. For a host permission, use
+Use `--policy <policy-id>` to request all the actions in an existing Policy
+with one Grant request. The Policy supplies the targets. When requesting
+for a Repository, `self.id` in a Repository predicate selects the recipient.
+To reach another Repository, use a Policy that names its ID explicitly.
+
+With `--operation`, use `--object` for one resource or `--ref` for one Git
+ref. Set `--expires-at <UTC-RFC3339>` for an expiry. Requests have no
+default expiry. For a host permission, use
 `--target-repo @all-repositories`; for `repository.create`,
 `authority.defaults.manage`, `diagnostics.read`, `config.read`, or
 `users.login.issue`, use `--target-repo @installation`. A refusal prints a
@@ -404,7 +430,7 @@ render a Grant card.
 
 By default, `hbr grants ls` lists all Grants you can inspect, in alphabetical
 order by name. Use `--state` to select one current state. Choose `requested`,
-`active`, `declined`, `revoked` or `expired`. For example, list visible requests
+`active`, `declined`, `revoked`, `suspended` or `expired`. For example, list visible requests
 or inspect active Grants received by a Repository as JSON.
 
 ```sh
@@ -420,7 +446,7 @@ approve them.
 current permissions and credential or Run limits. Members of `administrators`
 see every approvable Grant request. A permission holder can approve their own
 Grant request; there is no separate approval permission. Requesters can
-inspect their Grants even without `grants.manage`. JSON output includes the
+inspect their Grants even without `authority.read`. JSON output includes the
 state, reason, and recipient description. Table and detail output identify who
 asks. A Grant declaration can set `reason`, and `grants add` and
 `grants update` accept `--reason`.

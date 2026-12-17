@@ -127,8 +127,8 @@ on Run operations:
 
 ```bash
 hbr result set --summary "Tests passed"
-hbr artifact add dist/app.tar.gz
-hbr artifact rm artifact-1a2b3c4d --reason "superseded"
+hbr artifacts add dist/app.tar.gz
+hbr artifacts rm artifact-1a2b3c4d --reason "superseded"
 hbr posts comment post-8f3a21bc --body "Started investigation."
 hbr events show
 hbr run show
@@ -403,29 +403,28 @@ without claiming a producing Run. See
 Runs can produce a primary result and attached Artifacts.
 
 A result is the primary outcome Harbor displays directly. An Artifact is a
-persisted output file linked to the Run.
+file that Harbor stores in a Repository.
 
-Agent Automations capture the final assistant message as the Run result and
-store it as a primary Artifact named `result.md`.
+See [Run results](runs.md#results) for how Harbor saves an Agent’s final reply.
 
 Command Runs can set results and manage Artifacts explicitly:
 
 ```bash
 hbr result set --summary "Release package created"
-hbr artifact add dist/app.tar.gz --name app.tar.gz
-hbr artifact rm artifact-1a2b3c4d --reason "superseded by result.md"
-hbr artifact unlink artifact-1a2b3c4d --reason "keep post link"
+hbr artifacts add dist/app.tar.gz --name app.tar.gz
+hbr artifacts rm artifact-1a2b3c4d --reason "superseded by result.md"
+hbr artifacts unlink artifact-1a2b3c4d --reason "keep post link"
 ```
 
-`hbr artifact add` uploads immediately over the runtime socket, links the
-Artifact to the current Run (and to a Post when `--post` is given), and prints
-its `artifact-...` display ID. Transient socket failures are retried briefly,
+`hbr artifacts add` uploads immediately over the Runtime socket and prints the
+Artifact’s display ID. See [Artifacts](artifacts.md) for Run and Post Links
+and uploads to another Repository. Transient socket failures are retried briefly,
 then reported as errors. `hbr result set` is collected when the Run exits.
 
-`hbr artifact rm` works only inside the current Run runtime and requires the
+`hbr artifacts rm` works only inside the current Run runtime and requires the
 full Artifact ID or display ID. Harbor deletes Artifact bytes and metadata only
 when every link belongs to the current Run. If the Artifact is also linked to
-another subject, use `hbr artifact unlink` to remove only the current Run link.
+another subject, use `hbr artifacts unlink` to remove only the current Run link.
 
 ## Off-host workers
 

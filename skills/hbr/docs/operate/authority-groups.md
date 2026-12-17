@@ -75,7 +75,7 @@ Change a file-managed Group in its owning `.hbr` file. Its source supplies no
 management permission. Configuration applies use the source Repository's bounded
 permissions.
 
-Managing a Group supplies no data access, `grants.manage`, delegation allowance
+Managing a Group supplies no data access, `policies.manage`, delegation allowance
 or permission to manage another Group. Existing Policies, defaults and saved
 credential limits do not gain `groups.manage` automatically.
 
@@ -92,23 +92,13 @@ explicitly select exact `post`, `event`, `message` or `repository` Scopes, each
 with its Repository and Scope ID. A declaration does not create a way to act
 in that Scope; the caller must already support it.
 
-Issuing a Group Grant separately requires current `grants.manage`, operation
-and target bounds, and sufficient credential permissions. A source Repository
-needs issuance permission for every target Repository. Owning the Group supplies
-no cross-Repository issuance rights. Group Grants cannot pass management onward.
+To give a Group access, hold every permission you give it. Harbor also
+checks recipient limits and your current credential. Owning the Group
+gives you no access to another Repository.
 
-A dependent Grant must fit its entire recipient declaration within its issuer's
-recipient bound. Either of these bounds can support a user-only Group:
-
-- The same stable Group ID, with Scopes containing the child's Scopes.
-- An explicitly permitted `identity_kind = "user"` selector, with Scopes
-  containing the child's Scopes.
-
-Both bounds default to default Actors. An exact Identity or Actor bound cannot
-contain a mutable Group by listing today's members. `identity_kind` is an
-issuance bound only, never an executable Grant recipient. See
-[Policies and Grants](../reference/authority-declarations.md) for management
-rules and target restrictions.
+An exact Identity or Actor limit cannot cover a Group, even if that
+Group currently contains only one User. Harbor checks the full
+recipient selection, including Scopes.
 
 For example, `people` owns `contributors`. Independent Grants permit content
 writes in A, B and C, and reads in D. No Grant selects F. Membership makes those
@@ -151,7 +141,7 @@ hbr config preview --repo people --ref refs/heads/group-permission-guide
 Use your actual Repository and candidate ref. Preview needs permission to inspect
 permission declarations; skipped declarations are incomplete validation. Follow
 [Configuration](../configuration.md) to apply the reviewed candidate.
-The source Repository needs independent bounded Grant-management permission;
+The source Repository must hold each permission it gives;
 the file cannot authorize its own assignment.
 
 `members` contains local User Identity IDs. Harbor supplies the installation ID
@@ -174,15 +164,13 @@ selectors or combine `members` with `member` blocks.
 Each recipient selects one subject: `user`, `group`, `repository` or `agent`.
 User selectors contain local User Identity IDs. Repository selectors use a full
 storage UUID or a named `repo` binding with `repository_id` in the supplied tree.
-Quoted Group and Repository values always select IDs. Direct User assignments
-need external management permission containing that User and Scope.
+Quoted Group and Repository values always select IDs.
 
 Users default to default Actors and can select one exact supported Scope.
 Agents require a supported Scope and an existing Automation association.
 Unquoted `id = all` is reserved for explicitly Automation-bound Post/Event
 templates; quoted `id = "all"` selects an exact ID. Automation `permissions`
 infers its execution recipient. Repository recipients cannot carry Actor Scopes.
-The same subject forms apply to management bounds, without onward management.
 Qualified membership and Identity/Actor recipient fields remain readable and
 exportable.
 

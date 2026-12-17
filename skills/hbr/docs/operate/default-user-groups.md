@@ -40,7 +40,8 @@ for role migrations.
 ## Understand shared roles
 
 The users Policy (`group_default`) supplies shared resource reads and ordinary
-content writes. Shared reads include Run lists, details and logs. The administrator
+content writes. It also allows Repository creation and Automation execution.
+Shared reads include Run lists, details and logs. The administrator
 Policy (`admin_group_default`) includes that baseline, explicit administration,
 Environment read/control, Run retry/cancel and Automation list/read permissions.
 Workspace execution access belongs to administrators rather than every User or
@@ -63,11 +64,31 @@ users baseline. Removing only users membership therefore leaves baseline access
 through the administrator role. Inspect independent Grants when checking effective
 access.
 
-Service accounts can join the same Groups as people. Creating a token does not
-change membership. Full tokens follow current account permissions; restricted
-tokens also retain their selected operations and Repository limits. Existing
-services keep their permissions until an administrator explicitly changes
-membership or Grants. See [account tokens](../authentication.md#personal-access-tokens).
+## Choose who can start Automations
+
+The built-in `default_user_group` Grant gives people and Service accounts in
+`default` the `group_default` Policy across current and future Repositories.
+With `automation.execute`, a member can start manual Runs of existing
+Automations. Events from that member, including Post assignments, can trigger
+Runs without approval. Members with both `automation.execute` and `run.read`
+can also approve held Runs.
+Execution permission alone does not allow listing or configuring Automations.
+
+Check both the Grant and the credential. A Grant narrowing can exclude
+execution even when the Policy allows it. Full account tokens follow live
+permissions. A restricted token must also select `automation.execute` for the
+target Repository. With only Post access, an assignment can succeed while
+the Run [waits for approval](../reference/configuration-delivery.md#approve-a-held-run).
+Harbor refuses a manual Run without execution permission.
+
+For a Service account that needs only specific Repositories, grant access
+there instead of enrolling it in `default`. Once the account has access,
+issue a [restricted account token](../authentication.md#personal-access-tokens).
+For assignment and execution, select `post.read`, `post.assign` and
+`automation.execute` together on the intended Repositories. Check
+[effective access](../reference/authority-explain.md) with that credential.
+Existing restricted tokens keep their selections. Creating a token never
+changes Group membership.
 
 ## Invite people to explicit Groups
 

@@ -269,8 +269,9 @@ Fields:
   Artifact.
 - `metadata`: structured producer-specific metadata.
 
-Agent Automation Runs store the final assistant message as `result.md` and
-point the result at that Artifact.
+If the Agent has not set a result, Harbor summarizes its final reply in the Run
+result. With `artifact.write`, Harbor also saves the full reply as `result.md`
+and links that Artifact to the result. A silent turn adds no result.
 
 ## Artifacts
 

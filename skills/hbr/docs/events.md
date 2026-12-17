@@ -114,10 +114,70 @@ The Run prints `received artifact_created` and the Event ID. An upload named
 `notes.txt` records an Event without starting this Automation.
 
 The Event supplies `artifact.id`, `artifact.displayId`, `artifact.name` and
-`artifact.sizeBytes`. A Run adds `runId`. Harbor includes `automationId` for
-work from an Automation, even in a retained Environment without an active Run.
+`artifact.sizeBytes`. A local Run adds `runId`. Harbor includes `automationId`
+for a local Automation, even in a retained Environment without an active Run.
 By default, an Automation skips Artifacts from its own Runs. The Event omits
 file contents and upload metadata. Downloading the file requires `artifact.read`.
+
+### Send an Artifact to another Repository
+
+A Run can upload a directory to another Repository on the same server.
+
+```sh
+hbr artifacts add --repo harborio docs
+```
+
+The Run’s Identity needs `artifact.write` on the destination’s Artifact
+namespace. Any Run Policy must also allow that destination. A
+[Grant to a Repository](reference/authority-declarations.md) covers other
+Runs acting as that Repository unless their Policies or other limits exclude it.
+
+The destination stores the Artifact and records `artifact_created`. Matching
+Runs wait for approval unless the uploader also has `automation.execute` on
+the destination. That permission covers the whole Repository. The receiving
+Run needs only local `artifact.read` to download the file.
+
+The [Artifact](reference/artifacts.md) keeps its creator and records the source
+Repository, Automation and Run IDs in `metadata.sourceRun`.
+Harbor skips the local Run link and omits `runId` and `automationId` from
+the Event payload.
+
+## Start work when a Run saves a result
+
+Save this example as `results.hbr`. The Condition selects one producer so
+other Automations can save results without starting this consumer.
+
+```hbr
+profile { version = "hbr-blocks/v2" }
+repo {
+  image shell { source = "golang:1.25" }
+
+  automation producer {
+    action = command {
+      environment = environment { image = shell }
+      command = ["hbr", "result", "set", "--summary", "Report ready"]
+    }
+  }
+
+  automation consumer {
+    trigger on run_result_set {
+      automation.name == "producer"
+    }
+    action = command {
+      environment = environment { image = shell }
+      command = ["sh", "-c", "echo received $HBR_EVENT_TYPE $HBR_EVENT_ID"]
+    }
+  }
+}
+```
+
+Check the file with `hbr config check results.hbr`. After installing it in a
+Repository with a commit on `main`, run `hbr auto run producer --follow`.
+The consumer prints `received run_result_set` and the Event ID.
+
+Harbor collects the command's result when the command exits. The Run can
+still be running when Harbor records the Event. Use `run_completed` for
+successful completion and `artifact_created` for a new file.
 
 ## Run work for new tags
 

@@ -138,22 +138,24 @@ hbr artifacts update deploy-note.md --post post-12345678 \
 
 `update` uploads a new Artifact with the supplied name, kind, content type,
 and content, then atomically replaces the selected Post-role Link (`set` is an
-alias). `hbr artifact` is an alias for `hbr artifacts`.
+alias).
 
 `hbr artifacts add` uploads immediately and prints its typed ID, such as
-`Artifact added artifact-1a2b3c4d`. Inside a Run, the request travels over the
-Runtime socket and Harbor links the Artifact to the current Run before the
-command returns; `--post` adds a Post Link in the same request. Outside a Run,
-the command uses the public API and creates no Run Link. A successful command
-means the Artifact and its requested Links are durable; transport errors fail
-without printing a success line.
+`Artifact added artifact-1a2b3c4d`. Harbor adds a Run Link only for uploads
+to the Run’s own Repository. Use `--post` to add a Post Link in the same
+request. The command prints success after Harbor saves the Artifact and its
+Links.
+
+With `--repo`, a Run can [upload to another Repository](../events.md#send-an-artifact-to-another-repository).
+Harbor reserves `metadata.sourceRun` for these uploads and ignores any value
+the client supplies. Its fields are `repositoryId`, `automationId` and `runId`.
 
 Delete or unlink a current-Run Artifact from inside a Run:
 
 ```bash
-hbr artifact rm artifact-1a2b3c4d --reason "superseded"
-hbr artifact unlink artifact-1a2b3c4d --reason "keep post link"
-hbr artifact unlink artifact-1a2b3c4d --post "$HBR_POST_ID" --reason "duplicate"
+hbr artifacts rm artifact-1a2b3c4d --reason "superseded"
+hbr artifacts unlink artifact-1a2b3c4d --reason "keep post link"
+hbr artifacts unlink artifact-1a2b3c4d --post "$HBR_POST_ID" --reason "duplicate"
 ```
 
 From a normal checkout, remove only an Artifact's Link to a Post:
@@ -168,7 +170,7 @@ audit reason.
 Destructive Runtime Artifact operations require an exact Artifact ID or
 display ID; names and short prefixes are rejected. Full deletion removes
 Artifact bytes and metadata only when every Link belongs to the current Run.
-When other Links exist, deletion is rejected: use `hbr artifact unlink` to
+When other Links exist, deletion is rejected: use `hbr artifacts unlink` to
 remove only the current Run Link, or pass `--post` to remove only the assigned
 Post's Link.
 
@@ -248,9 +250,8 @@ ambiguous delivery.
 
 JSON/base64 uploads are also accepted up to a 64 MiB request body (subject to
 the raw upload limit). Use the streaming binary interface for large Artifacts;
-`hbr` always uploads over the binary endpoint with a SHA-256 checksum. Inside
-a Run, Harbor attaches the current Run Link from the Runtime session rather
-than from client fields.
+`hbr` always uploads over the binary endpoint with a SHA-256 checksum. Harbor
+uses the Runtime session to identify the producing Run.
 
 Collection endpoints list persisted Artifacts across the Repository. Member
 endpoints return HTML or JSON metadata, and `/download` serves bytes with a
@@ -260,7 +261,7 @@ download disposition.
 `postRef`, and requires an exact full Artifact ID or typed display ID. By
 default, Harbor deletes bytes and metadata only when every Link belongs to the
 current Run. With `unlink`, Harbor removes only the current Run Link
-(`hbr artifact unlink`, or alias `hbr artifact rm --unlink`). With `unlink`
+(`hbr artifacts unlink`, or alias `hbr artifacts rm --unlink`). With `unlink`
 and `postRef`, Harbor removes only the Link for that Post (available under
 normal Repository permissions, and restricted to the assigned Post in
 Runtime). Harbor records `artifact_deleted`, `artifact_unlinked`, or

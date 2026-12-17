@@ -188,7 +188,7 @@ inspecting their own access is self and needs no host-domain Grant. Inspecting
 other host-User subjects requires the local Operator command.
 
 `authority.explain` is a distinct permission. `config.authority.preview` and
-`grants.manage` do not imply it. Grant it explicitly when broader diagnostics
+`policies.manage` do not imply it. Grant it explicitly when broader diagnostics
 are needed.
 
 Diagnostic permission discloses evidence only in authorized domains. Foreign

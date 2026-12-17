@@ -62,6 +62,22 @@ reference. The Run result's `localReference` holds the published reference.
 Configured aliases still move on each build, including a commit alias rebuilt
 with changed output.
 
+## Publishing an Image from a branch
+
+Use `checkout { ref = "refs/heads/main" }` to follow a trusted branch.
+For builds with aliases, Harbor checks the branch before building and before
+promotion. If the branch has moved, the Run fails and leaves the aliases alone.
+Use an explicit commit checkout to publish a historical build.
+
+To prepare an Image, set its source to a build alias. Trigger
+`image_publish` on `run_completed` for the build Automation and select the
+same branch with `checkout.ref`. Harbor rejects the completion if the Image
+source no longer matches an alias from that build. Otherwise, Harbor pins
+the build commit and Docker image ID. If the alias changes during
+preparation, Harbor discards the result.
+Branch-based Image publication also checks the branch before preparation and
+before saving the revision.
+
 ## Publication lifecycle
 
 Harbor stores publication records and daemon-wide tag claims in the host

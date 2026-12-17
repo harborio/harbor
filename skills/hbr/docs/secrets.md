@@ -126,6 +126,9 @@ See [Automation Action fields](reference/automations.md#action),
 
 ## Rotate or remove a Secret
 
+Use a [`secret_changed` Trigger](reference/events.md#repository-secret-changes)
+to start work when a Repository Secret changes.
+
 Replace the value using the same name and kind, with the new value on stdin:
 
 ```sh

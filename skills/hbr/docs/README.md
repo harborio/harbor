@@ -37,6 +37,7 @@ Read the [overview](overview.md) first. Then:
 14. [Using Harbor from a local agent](local-agent-skills.md): install the
     hbr skill for a command line agent.
 15. [Agent workflows](agent-workflows.md): replies, branch handoffs and review checkouts.
+16. [Share access between Repositories](cross-repository-access.md) with Grant requests or Configuration.
 
 ## Reference
 
